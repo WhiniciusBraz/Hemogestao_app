@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Hemogestão</title>
+    
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <style>
+        /* --- RESET E ESTRUTURA --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            background-color: #f0f2f5;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- ANIMAÇÃO DOS GLÓBULOS (BACKGROUND) --- */
+        .background-anim {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0; 
+        }
+
+        .cell {
+            position: absolute;
+            display: block;
+            border-radius: 50%;
+            
+            /* COR DO TEMA (#d32f2f) - Agora bem forte e denso (0.85 de opacidade) */
+            background: rgba(211, 47, 47, 0.85);
+            
+            /* Sombra para dar um brilho de "célula viva" */
+            box-shadow: 0 0 20px rgba(211, 47, 47, 0.4);
+            
+            /* Animação de flutuar livremente */
+            animation: wander infinite alternate ease-in-out;
+        }
+
+        /* --- TAMANHOS AUMENTADOS E POSIÇÕES --- */
+        /* Aumentei o width/height de todos para ficarem bem visíveis */
+        .cell:nth-child(1)  { top: 10%; left: 10%; width: 150px; height: 150px; animation-duration: 25s; animation-delay: -2s; }
+        .cell:nth-child(2)  { top: 20%; left: 80%; width: 80px; height: 80px; animation-duration: 18s; animation-delay: -5s; }
+        .cell:nth-child(3)  { top: 60%; left: 15%; width: 100px; height: 100px; animation-duration: 30s; animation-delay: -8s; }
+        .cell:nth-child(4)  { top: 70%; left: 70%; width: 60px; height: 60px; animation-duration: 22s; animation-delay: -1s; }
+        .cell:nth-child(5)  { top: 40%; left: 40%; width: 180px; height: 180px; animation-duration: 35s; animation-delay: -12s; opacity: 0.6; /* Um gigante mais suave no fundo */ }
+        .cell:nth-child(6)  { top: 85%; left: 30%; width: 90px; height: 90px; animation-duration: 28s; animation-delay: -3s; }
+        .cell:nth-child(7)  { top: 15%; left: 50%; width: 50px; height: 50px; animation-duration: 20s; animation-delay: -6s; }
+        .cell:nth-child(8)  { top: 50%; left: 90%; width: 120px; height: 120px; animation-duration: 32s; animation-delay: -9s; }
+        .cell:nth-child(9)  { top: 30%; left: 25%; width: 70px; height: 70px; animation-duration: 24s; animation-delay: -4s; }
+        .cell:nth-child(10) { top: 75%; left: 5%; width: 160px; height: 160px; animation-duration: 26s; animation-delay: -7s; }
+
+        /* A ANIMAÇÃO DE "VAGAR" */
+        @keyframes wander {
+            0%   { transform: translate(0, 0) rotate(0deg); }
+            25%  { transform: translate(40px, -40px) rotate(45deg); }
+            50%  { transform: translate(-40px, 40px) rotate(90deg); }
+            75%  { transform: translate(30px, 60px) rotate(135deg); }
+            100% { transform: translate(-30px, -60px) rotate(180deg); }
+        }
+
+        /* --- CARTÃO DE LOGIN --- */
+        .login-card {
+            background: rgba(255, 255, 255, 0.98); /* Bem sólido para ler bem */
+            width: 90%;
+            max-width: 380px;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            z-index: 10;
+            text-align: center;
+            position: relative;
+            border-top: 5px solid #d32f2f;
+        }
+
+        .logo-img { height: 60px; margin-bottom: 10px; }
+        h2 { color: #333; margin-bottom: 5px; font-size: 1.5rem; font-weight: 700; }
+        p.sub { color: #888; font-size: 0.9rem; margin-bottom: 30px; }
+
+        /* INPUTS */
+        .input-box { margin-bottom: 20px; text-align: left; position: relative; }
+        .input-box label { display: block; margin-bottom: 6px; font-weight: 600; color: #555; font-size: 0.85rem; }
+        .input-box input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            background: #fff;
+            transition: 0.3s;
+        }
+        .input-box input:focus { border-color: #d32f2f; box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1); }
+        .icon-field { position: absolute; left: 12px; top: 40px; color: #bbb; width: 18px; }
+
+        /* BOTÃO */
+        .btn-entrar {
+            width: 100%; padding: 14px; background-color: #d32f2f; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .btn-entrar:hover { background-color: #b71c1c; transform: translateY(-2px); }
+        .footer-text { margin-top: 25px; font-size: 0.8rem; color: #aaa; }
+
+        /* --- BARRA VERMELHA PADRÃO NO RODAPÉ --- */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px; 
+            background-color: #d32f2f; /* Mesma cor dos glóbulos */
+            z-index: 20;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="background-anim">
+        <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        <div class="cell"></div>
+    </div>
+
+    <div class="login-card">
+        <img src="/static/logo.png" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+        <h2>Hemogestão</h2>
+        <p class="sub">Acesso ao Sistema</p>
+
+        <form id="formLogin">
+            <div class="input-box">
+                <label>EMAIL</label>
+                <i data-feather="mail" class="icon-field"></i>
+                <input type="email" id="email" placeholder="admin@hemogestao.com" required>
+            </div>
+            <div class="input-box">
+                <label>SENHA</label>
+                <i data-feather="lock" class="icon-field"></i>
+                <input type="password" id="senha" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-entrar">ENTRAR</button>
+        </form>
+        <p class="footer-text">&copy; 2025 Hemocentro Digital</p>
+    </div>
+
+    <div class="bottom-bar"></div>
+
+    <script>
+        feather.replace();
+        document.getElementById('formLogin').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.querySelector('.btn-entrar');
+            btn.innerHTML = "AUTENTICANDO <i data-feather='loader' style='width:16px; vertical-align:middle; animation: spin 1s linear infinite;'></i>";
+            btn.style.opacity = "0.8";
+            feather.replace();
+
+            setTimeout(() => {
+                localStorage.setItem('user', JSON.stringify({ name: "Administrador", email: document.getElementById('email').value }));
+                window.location.href = "/dashboard";
+            }, 1000);
+        });
+    </script>
+    <style> @keyframes spin { 100% { transform: rotate(360deg); } } </style>
+</body>
+</html>

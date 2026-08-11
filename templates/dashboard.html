@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Hemogestão</title>
+    
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+
+  <div class="shape shape-bottom"></div>
+
+  <header class="topbar">
+    <div class="left">
+      <img src="/static/logo.png" class="logo-sm" alt="logo" onerror="this.style.display='none'">
+      <h2>Hemogestão</h2>
+    </div>
+    <div class="right">
+      <button id="logoutBtn" class="btn ghost" title="Sair" style="background:none; border:none; color:white; cursor:pointer;">
+          <i data-feather="log-out"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-wrap">
+    <aside class="sidebar">
+      <h3 style="margin-top:0;">Menu Rápido</h3>
+      <a href="/cadastro" class="quick-btn"><i data-feather="user-plus"></i> Cadastrar Novo Doador</a>
+      <a href="/tela-estoque" class="quick-btn" style="margin-top:12px;"><i data-feather="plus-circle"></i> Registrar Nova Coleta</a>
+
+      <div style="height:12px"></div>
+
+      <nav>
+        <a href="/dashboard" class="active"><i data-feather="home"></i> Home</a>
+        <a href="/tela-estoque"><i data-feather="database"></i> Estoque</a>
+        <a href="/relatorios"><i data-feather="bar-chart-2"></i> Relatórios</a>
+        <a href="/perfil"><i data-feather="settings"></i> Perfil</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <h1>Dashboard</h1>
+
+      <section class="cards-row">
+        <div class="stat-card">
+          <h3 id="totalDoadors">0</h3>
+          <p>Doadores cadastrados</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="totalBolsas">0</h3>
+          <p>Bolsas em estoque</p>
+        </div>
+      </section>
+
+      <section class="chart-card">
+        <h3>Estoque por tipo sanguíneo</h3>
+        <div style="position: relative; height: 300px; width: 100%; overflow: hidden;">
+            <canvas id="stockChart"></canvas>
+        </div>
+      </section>
+
+      <section class="chart-card" style="margin-top: 20px;">
+        <h3>Lista de Doadores Recentes</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 1px solid #ddd;">
+                    <th style="padding: 10px;">Nome</th>
+                    <th style="padding: 10px;">Sangue</th>
+                    <th style="padding: 10px;">Telefone</th>
+                    <th style="padding: 10px;">CPF</th>
+                    <th style="padding: 10px; text-align: center;">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="lista-doadores">
+                </tbody>
+        </table>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/static/config.js"></script>
+  <script src="/static/api.js"></script>
+  <script src="/static/auth.js"></script>
+  <script src="/static/ui.js"></script>
+  <script src="/static/dashboard.js?v=3"></script>
+
+  <script>
+    // --- CORREÇÃO DO ÍCONE DE SAIR ---
+    document.addEventListener("DOMContentLoaded", function() {
+        feather.replace(); 
+    });
+
+    // Lógica de logout (REMOVI a parte que escrevia o nome do usuário)
+    const btnLogout = document.getElementById('logoutBtn');
+    if(btnLogout){
+        btnLogout.addEventListener('click', ()=> {
+            if (confirm('Deseja sair do sistema?')) { 
+                localStorage.removeItem('user');
+                window.location.href = "/"; 
+            }
+        });
+    }
+  </script>
+</body>
+</html>

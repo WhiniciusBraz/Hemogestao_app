@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil - Hemogestão</title>
+    
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+  <div class="shape shape-bottom"></div>
+
+  <header class="topbar">
+    <div class="left">
+      <img src="/static/logo.png" class="logo-sm" alt="logo" onerror="this.style.display='none'">
+      <h2>Hemogestão</h2>
+    </div>
+    <div class="right">
+      <span style="color:white; margin-right:10px;">Bem-vindo(a) <strong id="userNameTopo">Usuário</strong></span>
+      <a href="/dashboard" class="quick-btn" style="background:transparent; border:1px solid white; padding: 5px 15px; display:inline-flex;">Voltar</a>
+    </div>
+  </header>
+
+  <div class="app-wrap">
+    <aside class="sidebar">
+      <h3 style="margin-top:0;">Menu</h3>
+      <a href="/cadastro" class="quick-btn"><i data-feather="user-plus"></i> Cadastrar Novo Doador</a>
+      <a href="/tela-estoque" class="quick-btn" style="margin-top:12px;"><i data-feather="plus-circle"></i> Registrar Nova Coleta</a>
+
+      <div style="height:12px"></div>
+
+      <nav>
+        <a href="/dashboard"><i data-feather="home"></i> Home</a>
+        <a href="/tela-estoque"><i data-feather="database"></i> Estoque</a>
+        <a href="/relatorios"><i data-feather="bar-chart-2"></i> Relatórios</a>
+        <a href="/perfil" class="active"><i data-feather="settings"></i> Perfil e Acessos</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <h1>Configurações de Acesso</h1>
+
+      <section class="chart-card" style="margin-bottom: 30px;">
+        <h3 style="color: #d32f2f; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+            Cadastrar Novo Membro da Equipe
+        </h3>
+        <form id="formNovoUsuario" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 20px; align-items: end;">
+            <div>
+                <label style="font-weight: bold; color:#555;">Nome do Funcionário</label>
+                <input type="text" name="nome" class="input-padrao" placeholder="Ex: Maria Souza" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;" required>
+            </div>
+            <div>
+                <label style="font-weight: bold; color:#555;">Email de Acesso</label>
+                <input type="email" name="email" class="input-padrao" placeholder="maria@hemogestao.com" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;" required>
+            </div>
+            <div>
+                <label style="font-weight: bold; color:#555;">Cargo</label>
+                <select name="cargo" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;">
+                    <option value="Administrador">Administrador</option>
+                    <option value="Biomédico">Biomédico</option>
+                    <option value="Recepcionista">Recepcionista</option>
+                    <option value="Estagiário">Estagiário</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-weight: bold; color:#555;">Senha Inicial</label>
+                <input type="password" name="senha" class="input-padrao" placeholder="******" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;" required>
+            </div>
+            <button type="submit" class="quick-btn" style="border:none; cursor:pointer; height: 40px; display:inline-flex; align-items:center; gap:5px;">
+                <i data-feather="plus"></i> Adicionar
+            </button>
+        </form>
+      </section>
+
+      <section class="chart-card">
+        <h3>Equipe Cadastrada</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                    <th style="padding: 10px;">Nome</th>
+                    <th style="padding: 10px;">Email</th>
+                    <th style="padding: 10px;">Cargo</th>
+                    <th style="padding: 10px;">Status</th>
+                </tr>
+            </thead>
+            <tbody id="lista-usuarios">
+                <tr><td colspan="4" style="text-align:center; padding:20px;">Carregando equipe...</td></tr>
+            </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/config.js"></script>
+  <script src="/static/api.js"></script>
+  <script src="/static/auth.js"></script>
+  <script src="/static/ui.js"></script>
+  
+  <script>
+    feather.replace();
+
+    // Nome no topo
+    const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
+    if (user && user.name) document.getElementById('userNameTopo').innerText = user.name;
+
+    // --- LÓGICA 1: CARREGAR LISTA ---
+    async function carregarUsuarios() {
+        try {
+            const res = await fetch('/api/usuarios');
+            
+            // Se der erro 404, significa que você esqueceu de atualizar o app.py
+            if (res.status === 404) {
+                document.getElementById('lista-usuarios').innerHTML = "<tr><td colspan='4' style='color:red; text-align:center'>Erro: Rota /api/usuarios não encontrada no Python.</td></tr>";
+                return;
+            }
+
+            const lista = await res.json();
+            
+            const tbody = document.getElementById('lista-usuarios');
+            tbody.innerHTML = "";
+
+            if (!lista || lista.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='4' style='text-align:center'>Nenhum usuário encontrado.</td></tr>";
+                return;
+            }
+
+            lista.forEach(u => {
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px; font-weight:bold;">${u.nome}</td>
+                        <td style="padding: 12px; color:#555;">${u.email}</td>
+                        <td style="padding: 12px;"><span style="background:#e3f2fd; color:#1565c0; padding:4px 8px; border-radius:4px; font-size:0.9rem;">${u.cargo}</span></td>
+                        <td style="padding: 12px; color:green;">● Ativo</td>
+                    </tr>
+                `;
+            });
+        } catch (erro) {
+            console.error(erro);
+            document.getElementById('lista-usuarios').innerHTML = "<tr><td colspan='4' style='color:red; text-align:center'>Erro de conexão.</td></tr>";
+        }
+    }
+
+    // --- LÓGICA 2: CADASTRAR NOVO ---
+    document.getElementById('formNovoUsuario').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const dados = Object.fromEntries(formData.entries());
+
+        try {
+            const res = await fetch('/api/usuarios', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+
+            if (res.ok) {
+                alert("✅ Usuário adicionado à equipe!");
+                e.target.reset(); // Limpa os campos
+                carregarUsuarios(); // Atualiza a lista na hora
+            } else {
+                alert("Erro ao cadastrar. Verifique o console.");
+            }
+        } catch (erro) {
+            alert("Erro de conexão.");
+        }
+    });
+
+    // Inicia carregando a lista assim que abre a página
+    carregarUsuarios();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatórios - Hemogestão</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+  <div class="shape shape-bottom"></div>
+  <header class="topbar">
+    <div class="left">
+      <img src="/static/logo.png" class="logo-sm" alt="logo" onerror="this.style.display='none'">
+      <h2>Hemogestão</h2>
+    </div>
+    <div class="right">
+      <a href="/dashboard" class="quick-btn" style="background:transparent; border:1px solid white;">Voltar</a>
+    </div>
+  </header>
+
+  <div class="app-wrap">
+    <aside class="sidebar">
+      <h3>Menu</h3>
+      <nav>
+        <a href="/dashboard"><i data-feather="home"></i> Home</a>
+        <a href="/tela-estoque"><i data-feather="database"></i> Estoque</a>
+        <a href="/relatorios" class="active"><i data-feather="bar-chart-2"></i> Relatórios</a>
+        <a href="/perfil"><i data-feather="settings"></i> Perfil</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <h1>Relatórios Gerenciais</h1>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <section class="chart-card">
+            <h3>Doações por Mês</h3>
+            <div style="position: relative; height: 250px;">
+                <canvas id="chartMeses"></canvas>
+            </div>
+          </section>
+
+          <section class="chart-card">
+            <h3>Entradas vs Saídas</h3>
+            <div style="position: relative; height: 250px;">
+                <canvas id="chartSaidas"></canvas>
+            </div>
+          </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    feather.replace();
+    
+    // Configuração Rápida dos Gráficos para Apresentação
+    const ctx1 = document.getElementById('chartMeses');
+    new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+            datasets: [{
+                label: 'Doações',
+                data: [12, 19, 3, 5, 2, 3],
+                borderColor: '#d32f2f',
+                tension: 0.1
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    const ctx2 = document.getElementById('chartSaidas');
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: ['Coletas', 'Uso Hospitalar', 'Descarte'],
+            datasets: [{
+                data: [300, 150, 20],
+                backgroundColor: ['#2e7d32', '#1976d2', '#c62828']
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+  </script>
+</body>
+</html>
